@@ -108,6 +108,30 @@ function New-NetworkCase {
         })
 }
 
+
+function New-FileCreateCase {
+    param([string]$Name, [bool]$Match, [string]$Image, [string]$TargetFilename)
+    New-Case 'file-user-writable-create' $Name $Match 11 ([ordered]@{
+            Image           = $Image
+            TargetFilename  = $TargetFilename
+            User            = 'CONTOSO\user01'
+            ProcessGuid     = '{00000000-0000-4000-8000-000000000006}'
+            CreationUtcTime = '2026-07-15 11:30:00.000'
+        })
+}
+
+function New-DnsQueryCase {
+    param([string]$Name, [bool]$Match, [string]$Image, [string]$QueryName)
+    New-Case 'dns-script-host-query' $Name $Match 22 ([ordered]@{
+            Image        = $Image
+            User         = 'CONTOSO\user01'
+            QueryName    = $QueryName
+            QueryStatus  = '0'
+            QueryResults = '::ffff:192.0.2.50;'
+            ProcessGuid  = '{00000000-0000-4000-8000-000000000022}'
+        })
+}
+
 $ps = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
 $cases = @(
     New-ProcessCase 'encoded-powershell' 'long form' $true $ps "$ps -NoProfile -EncodedCommand AAAA"
@@ -143,6 +167,17 @@ $cases = @(
     New-NetworkCase 'mshta outbound' $true 'C:\Windows\System32\mshta.exe'
     New-NetworkCase 'browser outbound' $false 'C:\Program Files\Foo\browser.exe'
     New-NetworkCase 'inbound to PowerShell' $false $ps 'false'
+
+    New-FileCreateCase 'Temp exe' $true $ps 'C:\Users\user01\AppData\Local\Temp\payload.exe'
+    New-FileCreateCase 'Users Public dll' $true $ps 'C:\Users\Public\helper.dll'
+    New-FileCreateCase 'Temp txt ignored' $false $ps 'C:\Users\user01\AppData\Local\Temp\notes.txt'
+    New-FileCreateCase 'Program Files exe' $false $ps 'C:\Program Files\Foo\foo.exe'
+    New-FileCreateCase 'EdgeUpdate allowlist' $false $ps 'C:\Users\user01\AppData\Local\Microsoft\EdgeUpdate\setup.exe'
+
+    New-DnsQueryCase 'powershell reserved name' $true $ps 'payload.example.test'
+    New-DnsQueryCase 'mshta query' $true 'C:\Windows\System32\mshta.exe' 'payload.example.test'
+    New-DnsQueryCase 'browser query' $false 'C:\Program Files\Foo\browser.exe' 'payload.example.test'
+    New-DnsQueryCase 'powershell gallery allowlist' $false $ps 'www.powershellgallery.com'
 )
 
 # Every published sample has to fire the detection it illustrates.
@@ -152,6 +187,8 @@ $sampleMap = [ordered]@{
     'synthetic-lsass-access.json'          = 'lsass-access'
     'synthetic-run-key.json'               = 'persistence-run-key'
     'synthetic-script-host-outbound.json'  = 'script-host-outbound'
+    'synthetic-file-user-writable-create.json' = 'file-user-writable-create'
+    'synthetic-dns-script-host-query.json'     = 'dns-script-host-query'
 }
 foreach ($file in $sampleMap.Keys) {
     $sample = Get-Content -LiteralPath (Join-Path $sampleDir $file) -Raw -Encoding UTF8 | ConvertFrom-Json

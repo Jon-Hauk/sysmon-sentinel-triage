@@ -1,0 +1,32 @@
+// Detection: Suspicious DNS query from script host
+// Table: Event (Microsoft-Windows-Sysmon)
+// EventID: 22 (DNSEvent - DNS query)
+// MITRE ATT&CK: T1059 (Command and Scripting Interpreter); T1071.004 (Application Layer Protocol: DNS)
+// Severity: Medium
+// False positives: Admin scripts, module installers (PowerShell Gallery), and update helpers
+//   invoked via powershell/pwsh/wscript/cscript/mshta/cmd may resolve legitimate domains.
+// Status: Template — validate field names against your workspace before enabling as a rule
+// Notes: No live firing claimed. Samples use reserved/documentation names and IPs only (192.0.2.0/24).
+
+Event
+| where TimeGenerated > ago(24h)
+| where Source == "Microsoft-Windows-Sysmon"
+| where EventID == 22
+| extend Image = extract(@"Name=""Image"">([^<]*)", 1, EventData)
+| extend User = extract(@"Name=""User"">([^<]*)", 1, EventData)
+| extend QueryName = extract(@"Name=""QueryName"">([^<]*)", 1, EventData)
+| extend QueryStatus = extract(@"Name=""QueryStatus"">([^<]*)", 1, EventData)
+| extend QueryResults = extract(@"Name=""QueryResults"">([^<]*)", 1, EventData)
+| extend ProcessGuid = extract(@"Name=""ProcessGuid"">([^<]*)", 1, EventData)
+| where isnotempty(Image)
+| extend ImageLeaf = tolower(tostring(split(Image, @"\")[-1]))
+| where ImageLeaf in ("powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "cmd.exe")
+| where isnotempty(QueryName)
+| where not(QueryName has_any (
+    // Incomplete starter allowlist of obvious Microsoft/Windows update names — not complete; refine privately
+    "windowsupdate.com",
+    "update.microsoft.com",
+    "powershellgallery.com"
+))
+| project TimeGenerated, Computer, User, Image, QueryName, QueryStatus, QueryResults, ProcessGuid, EventID
+| sort by TimeGenerated desc
