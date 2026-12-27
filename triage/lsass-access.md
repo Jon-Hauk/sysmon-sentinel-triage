@@ -14,7 +14,7 @@
 
 ## What fired
 
-Sysmon EID 10 (process access). The rule matches `lsass.exe` as the target with an access mask on its list.
+Sysmon EID 10 (process access). The rule matches `lsass.exe` as the target when the access mask includes memory read (`0x0010`) or handle duplication (`0x0040`).
 
 | Field | Value |
 |-------|-------|
@@ -76,7 +76,7 @@ decide on isolating the host. No containment action taken.
 ## Follow-ups
 
 - **Tuning:** allowlist security products by full path and signer, never by file name alone.
-- **Rule gap:** the rule compares against a fixed list of masks, so an unlisted mask that includes `0x0010`, such as `0x1418`, gets past it. Testing the bit directly would catch those but add noise. Not built or tested yet.
+- **Expected noise:** the rule matches any mask that includes `0x0010` or `0x0040`, so it catches unusual combinations such as `0x1418`. It will also hit more security products than a fixed list would. How many is unknown until it runs on live data.
 - **Credential resets:** wait for evidence that memory was read or credentials were used. If confirmed, cover every account with a session on the host, not only `user01`.
 
 ---

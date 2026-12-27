@@ -48,7 +48,7 @@ Check field extraction against your own workspace before enabling a rule.
 
 ## Tests
 
-Both run on Windows PowerShell 5.1.
+Both run on Windows PowerShell 5.1, locally and in [CI](.github/workflows/ci.yml).
 
 ```powershell
 .\tests\Test-Detections.ps1   # synthetic events through each query, on Microsoft's public Log Analytics demo workspace

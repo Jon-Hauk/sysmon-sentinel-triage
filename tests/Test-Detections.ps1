@@ -151,7 +151,13 @@ $cases = @(
     New-LsassCase 'uppercase mask' $true '0x143A'
     New-LsassCase 'lowercase mask' $true '0x143a'
     New-LsassCase 'PROCESS_ALL_ACCESS, uppercase' $true '0x1FFFFF'
+    New-LsassCase 'unlisted mask with VM_READ' $true '0x1418'
+    New-LsassCase 'VM_READ alone' $true '0x10'
+    New-LsassCase 'duplicate handle alone' $true '0x40'
+    New-LsassCase 'duplicate handle plus query' $true '0x1040'
     New-LsassCase 'query-only access cannot read memory' $false '0x1000'
+    New-LsassCase 'full query rights without VM_READ' $false '0x1400'
+    New-LsassCase 'unparseable mask' $false 'not-a-mask'
     New-LsassCase 'other target process' $false '0x1FFFFF' 'C:\Windows\explorer.exe'
 
     New-RegistryCase 'HKU Run key' $true 'HKU\S-1-5-21-0-0-0-1001\Software\Microsoft\Windows\CurrentVersion\Run\Thing'

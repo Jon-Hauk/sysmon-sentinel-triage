@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detections:
+    name: Detection tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Sends only the synthetic events to Microsoft's public demo workspace. If that
+      # service is down, this job fails without the queries being wrong.
+      - name: Replay synthetic events
+        shell: powershell
+        run: .\tests\Test-Detections.ps1
+
+  redactor:
+    name: Redactor tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test redaction and refusals
+        shell: powershell
+        run: .\tests\Test-Redactor.ps1
