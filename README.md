@@ -2,7 +2,7 @@
 
 Sysmon detections and Tier 1 triage templates for Microsoft Sentinel: KQL queries over the `Event` table, a triage write-up for each, and a redaction script for sharing sample events safely.
 
-> **Status:** Draft. Every detection is tested against synthetic events on a real Kusto engine, but none has run against live Sysmon telemetry yet, so field extraction and false-positive rates are unproven. Triage notes are stubs with `TODO` fields. No live alert results are claimed here.
+> **Status:** Draft. Every detection is tested against synthetic events on a real Kusto engine, but none has run against live Sysmon telemetry yet, so field extraction and false-positive rates are unproven. Two triage notes (encoded PowerShell and LSASS access) are worked examples on synthetic events; the other six are stubs with `TODO` fields. No live alert results are claimed here.
 
 ## Purpose
 
@@ -84,14 +84,14 @@ Neither Log Analytics nor Microsoft Sentinel is free by default. Microsoft has o
 3. Install Azure Monitor Agent and associate a DCR that collects the Sysmon channel.
 4. Confirm events land in the `Event` table with `Source == "Microsoft-Windows-Sysmon"`.
 5. Paste queries from `detections/*.kql` into Logs, fix any field extraction that does not match, tune false positives, then create analytics rules.
-6. When an alert fires, copy the matching stub from `triage/` and fill every `TODO` from **observed** evidence only.
+6. When an alert fires, copy `triage/TEMPLATE.md` or the matching stub and fill every `TODO` from **observed** evidence only.
 7. Redact anything you might share with `scripts/Invoke-SysmonRedact.ps1`.
 
 ## Repository layout
 
 ```
 detections/     KQL detection templates (Sysmon Event table)
-triage/         TEMPLATE.md + one stub per detection
+triage/         TEMPLATE.md + one note per detection (two worked, six stubs)
 scripts/        Invoke-SysmonRedact.ps1
 samples/        Synthetic events only
 tests/          Detection and redactor tests
