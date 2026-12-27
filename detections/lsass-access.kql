@@ -25,6 +25,8 @@ Event
 // 0x10 = PROCESS_VM_READ (read LSASS memory). 0x40 = PROCESS_DUP_HANDLE (duplicate a handle to it).
 // 0x1000 alone is query-only, so it stays out. Expect more hits from security products than a fixed list.
 | extend AccessMask = tolong(GrantedAccess)
+// An unparseable mask becomes null, and null != 0 is true in KQL, so drop nulls first.
+| where isnotnull(AccessMask)
 | where binary_and(AccessMask, 0x10) != 0 or binary_and(AccessMask, 0x40) != 0
 | project TimeGenerated, Computer, SourceImage, SourceUser, TargetImage, TargetUser, GrantedAccess, CallTrace, EventID
 | sort by TimeGenerated desc
