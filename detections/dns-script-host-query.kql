@@ -22,11 +22,11 @@ Event
 | extend ImageLeaf = tolower(tostring(split(Image, @"\")[-1]))
 | where ImageLeaf in ("powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "cmd.exe")
 | where isnotempty(QueryName)
-| where not(QueryName has_any (
-    // Incomplete starter allowlist of obvious Microsoft/Windows update names — not complete; refine privately
-    "windowsupdate.com",
-    "update.microsoft.com",
-    "powershellgallery.com"
-))
+// Exclude only exact DNS zones and their subdomains, allowing a final root dot.
+| extend NormalizedName = tolower(trim_end(@"\.$", QueryName))
+| where NormalizedName !in ("windowsupdate.com", "update.microsoft.com", "powershellgallery.com")
+| where not(NormalizedName endswith_cs ".windowsupdate.com"
+    or NormalizedName endswith_cs ".update.microsoft.com"
+    or NormalizedName endswith_cs ".powershellgallery.com")
 | project TimeGenerated, Computer, User, Image, QueryName, QueryStatus, QueryResults, ProcessGuid, EventID
 | sort by TimeGenerated desc

@@ -177,6 +177,12 @@ $cases = @(
     New-DnsQueryCase 'powershell reserved name' $true $ps 'payload.example.test'
     New-DnsQueryCase 'mshta query' $true 'C:\Windows\System32\mshta.exe' 'payload.example.test'
     New-DnsQueryCase 'browser query' $false 'C:\Program Files\Foo\browser.exe' 'payload.example.test'
+    New-DnsQueryCase 'unrelated zone with allowed labels' $true $ps 'powershellgallery.com.example.test'
+    New-DnsQueryCase 'mixed case with root dot' $false $ps 'WWW.POWERSHELLGALLERY.COM.'
+    New-DnsQueryCase 'exact allowed name' $false $ps 'update.microsoft.com'
+    New-FileCreateCase 'uppercase script' $true $ps 'C:\Temp\SCRIPT.PS1'
+    New-FileCreateCase 'creator excluded' $false 'C:\Program Files\Microsoft\EdgeUpdate\setup.exe' 'C:\Temp\a.exe'
+    New-FileCreateCase 'double extension' $false $ps 'C:\Temp\a.exe.txt'
     New-DnsQueryCase 'powershell gallery allowlist' $false $ps 'www.powershellgallery.com'
 )
 
