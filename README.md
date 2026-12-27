@@ -6,7 +6,7 @@ Sysmon detections and Tier 1 triage templates for Microsoft Sentinel: KQL querie
 
 ## Purpose
 
-1. Collect process, network and registry events with Sysmon.
+1. Collect process, network, registry, file and DNS events with Sysmon.
 2. Ship them through Azure Monitor Agent (AMA) and a Data Collection Rule (DCR).
 3. Hunt and alert with KQL analytics rules in Microsoft Sentinel.
 4. Document Tier 1 triage without publishing real endpoint data.
@@ -41,6 +41,8 @@ Secrets and Azure resource IDs are **never** stored in this repo.
 | `detections/persistence-run-key.kql` | 13 | T1547.001 | Medium |
 | `detections/process-user-writable-path.kql` | 1 | T1036 / T1204.002 | Low-Medium |
 | `detections/script-host-outbound.kql` | 3 | T1059 / T1071 | Medium |
+| `detections/file-user-writable-create.kql` | 11 | T1105 / T1036 / T1204.002 | Medium |
+| `detections/dns-script-host-query.kql` | 22 | T1059 / T1071.004 | Medium |
 
 Check field extraction against your own workspace before enabling a rule.
 

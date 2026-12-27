@@ -1,0 +1,42 @@
+// Detection: Executable or script created in user-writable path (AppData / Temp)
+// Table: Event (Microsoft-Windows-Sysmon)
+// EventID: 11 (FileCreate)
+// MITRE ATT&CK: T1105 (Ingress Tool Transfer); T1036 (Masquerading); T1204.002 (User Execution: Malicious File) related
+// Severity: Medium
+// False positives: Legitimate installers, updaters, and admin or developer tools frequently drop binaries or scripts under AppData and Temp;
+//   start in hunting mode and tune with allowlists for known updater paths and expected parent images.
+// Status: Template — validate field names against your workspace before enabling as a rule.
+// Notes: No live firing claimed.
+
+Event
+| where TimeGenerated > ago(24h)
+| where Source == "Microsoft-Windows-Sysmon"
+| where EventID == 11
+| extend Image = extract(@"Name=""Image"">([^<]*)", 1, EventData)
+| extend TargetFilename = extract(@"Name=""TargetFilename"">([^<]*)", 1, EventData)
+| extend User = extract(@"Name=""User"">([^<]*)", 1, EventData)
+| extend ProcessGuid = extract(@"Name=""ProcessGuid"">([^<]*)", 1, EventData)
+| extend CreationUtcTime = extract(@"Name=""CreationUtcTime"">([^<]*)", 1, EventData)
+| where isnotempty(TargetFilename)
+| where TargetFilename has_any (
+    @"\AppData\Local\",
+    @"\AppData\Roaming\",
+    @"\AppData\Local\Temp\",
+    @"\Temp\",
+    @"\Users\Public\"
+)
+| where TargetFilename matches regex @"(?i)\.(exe|dll|sys|scr|ps1|bat|cmd|vbs|js|jse|wsf|hta|msi|lnk)$"
+| where not(TargetFilename has_any (
+    // Common noisy-but-often-legit updaters — refine privately; do not treat as a complete allowlist
+    @"\Microsoft\EdgeUpdate\",
+    @"\Google\Update\",
+    @"\Programs\Microsoft VS Code\"
+))
+| where not(Image has_any (
+    // Incomplete updater allowlist on creating process — refine privately; do not treat as a complete allowlist
+    @"\Microsoft\EdgeUpdate\",
+    @"\Google\Update\",
+    @"\Programs\Microsoft VS Code\"
+))
+| project TimeGenerated, Computer, User, Image, TargetFilename, CreationUtcTime, ProcessGuid, EventID
+| sort by TimeGenerated desc
